@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Angular
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

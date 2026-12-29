@@ -1,0 +1,121 @@
+<div class="orders-page">
+
+  <div class="orders-header">
+    <div>
+      <h1>{{ isAdmin ? 'Order Management' : 'My Orders' }}</h1>
+      <p>{{ isAdmin ? 'View and manage customer orders.' : 'Track your purchases.' }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="refresh-btn"
+      [disabled]="isLoading"
+      (click)="loadOrders()">
+      Refresh Orders
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="loading" aria-live="polite">
+    Loading orders...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message" role="alert">
+    {{ errorMessage }}
+  </div>
+
+  <div
+    *ngIf="statusMessage"
+    [class.error-message]="statusMessageType === 'error'"
+    [class.success-message]="statusMessageType === 'success'"
+    [attr.role]="statusMessageType === 'error' ? 'alert' : 'status'"
+    aria-live="polite">
+    {{ statusMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage && orders.length === 0"
+       class="empty-orders">
+
+    <h2>No orders yet</h2>
+    <p>{{ isAdmin ? 'Customer orders will appear here.' : 'Your purchased products will appear here.' }}</p>
+
+  </div>
+
+  <div class="orders-list" *ngIf="!isLoading && orders.length > 0">
+
+    <div class="order-card" *ngFor="let order of orders">
+
+      <div class="order-top">
+
+        <div>
+          <span class="label">ORDER ID</span>
+          <h3>#{{ order.orderId }}</h3>
+        </div>
+
+        <div>
+          <span class="label">ORDER DATE</span>
+          <p>{{ order.orderDate | date:'dd MMM yyyy, hh:mm a' }}</p>
+        </div>
+
+        <div>
+          <span class="label">STATUS</span>
+          <span class="status-badge"
+                [class.delivered]="order.orderStatus.toLowerCase() === 'delivered'"
+                [class.cancelled]="order.orderStatus.toLowerCase() === 'cancelled'">
+            {{ order.orderStatus }}
+          </span>
+          <select
+            *ngIf="isAdmin"
+            [value]="order.orderStatus"
+            (change)="onStatusChange(order.orderId, $event)"
+            [disabled]="isLoading || isUpdatingOrderId !== null"
+            [attr.aria-busy]="isUpdatingOrderId === order.orderId"
+            [attr.aria-label]="'Update status for order ' + order.orderId"
+            class="status-select">
+            <option value="Pending">Pending</option>
+            <option value="Processing">Processing</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="label">TOTAL AMOUNT</span>
+          <h3>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</h3>
+        </div>
+
+      </div>
+
+      <div class="order-products">
+
+        <div class="order-product" *ngFor="let item of order.items">
+
+          <div class="product-info">
+            <h4>{{ item.productName }}</h4>
+            <p>Quantity: {{ item.quantity }}</p>
+            <p>Unit Price:
+              {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
+            </p>
+          </div>
+
+          <div class="product-subtotal">
+            {{ item.subTotal | currency:'INR':'symbol':'1.2-2' }}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="order-footer">
+        <span>{{ order.items.length }} product(s)</span>
+        <strong>
+          Order Total:
+          {{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
